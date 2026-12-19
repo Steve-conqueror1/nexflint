@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
+import { QuickContact } from "@/components/quick-contact";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -9,19 +12,28 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  title: "Nexflint Logistics | Coming soon",
+  title: {
+    default: "Nexflint Logistics | Moving Your Business Forward",
+    template: "%s | Nexflint Logistics",
+  },
   description:
-    "Nexflint Logistics is a logistics and transportation company based in Kenya. Our website is coming soon.",
+    "Freight, warehousing, distribution and import–export support for businesses and individuals across Kenya.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#bfdde6",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${archivo.variable} antialiased`}>
-      <body>{children}</body>
+      {/* Bottom padding clears the fixed contact bar on small screens. */}
+      <body className="pb-[72px] lg:pb-0">
+        <SiteHeader />
+        <main>{children}</main>
+        <SiteFooter />
+        <QuickContact />
+      </body>
     </html>
   );
 }
