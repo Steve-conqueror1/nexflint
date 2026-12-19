@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_isUnrecognizedActionError } from "next/navigation";
 import {
   useRef,
   useState,
@@ -41,13 +42,18 @@ function Field({
   );
 }
 
-const messages: Record<QuoteResult, string> = {
+// "outdated": the page was loaded before the latest deployment.
+type Result = QuoteResult | "outdated";
+
+const messages: Record<Result, string> = {
   sent: "Your request has been sent. We'll call or WhatsApp you with a price.",
   invalid: "Your request was not sent. Check your details and try again.",
   robot:
     "Your request was not sent because the robot check didn't finish. Wait for it to show success, then try again.",
   limit:
     "Your request was not sent. You've sent several already, so wait 10 minutes and try again.",
+  outdated:
+    "Your request was not sent because this page is out of date. Refresh the page, then fill in the form again.",
   failed: `Your request was not sent because of a problem on our side. Try again, or email ${site.email}.`,
 };
 
@@ -55,7 +61,7 @@ const grid = "grid gap-[18px] lg:grid-cols-2 lg:gap-5";
 const legend = "mb-3.5 text-[13px] font-extrabold text-muted";
 
 export function QuoteForm() {
-  const [result, setResult] = useState<QuoteResult>();
+  const [result, setResult] = useState<Result>();
   const [pending, startTransition] = useTransition();
   const resetTurnstile = useRef<(() => void) | null>(null);
 
@@ -71,8 +77,8 @@ export function QuoteForm() {
       return;
     }
     startTransition(async () => {
-      const outcome = await sendQuoteRequest(data).catch(
-        () => "failed" as const,
+      const outcome = await sendQuoteRequest(data).catch((error): Result =>
+        unstable_isUnrecognizedActionError(error) ? "outdated" : "failed",
       );
       if (outcome === "sent") form.reset();
       resetTurnstile.current?.();
