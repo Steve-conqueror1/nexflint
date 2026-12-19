@@ -43,7 +43,7 @@ const steps = [
 ];
 
 const details = [
-  { label: "Kenya", value: site.address ?? "[Office address]", Icon: PinIcon },
+  { label: "Office", value: site.address ?? "[Office address]", Icon: PinIcon },
   {
     label: "Opening hours",
     value: site.hours ?? "[Days and hours]",

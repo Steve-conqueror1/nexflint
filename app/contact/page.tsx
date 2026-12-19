@@ -7,13 +7,14 @@ import {
   WhatsAppIcon,
 } from "@/components/icons";
 import { QuoteForm } from "@/components/quote-form";
+import { ContactLink, Corner, Eyebrow } from "@/components/ui";
 import {
-  ContactLink,
-  Corner,
-  Eyebrow,
-  PicturePlaceholder,
-} from "@/components/ui";
-import { emailHref, phoneHref, site, whatsappHref } from "@/lib/site";
+  emailHref,
+  officeMap,
+  phoneHref,
+  site,
+  whatsappHref,
+} from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact & Quote",
@@ -135,9 +136,19 @@ export default function Contact() {
               </li>
             ))}
           </ul>
-          <PicturePlaceholder className="mt-5 aspect-16/10 text-sm max-lg:max-w-lg lg:mt-[22px]">
-            Map of office location
-          </PicturePlaceholder>
+          <iframe
+            src={officeMap.embed}
+            title="Map of the Nexflint Logistics office"
+            loading="lazy"
+            allowFullScreen
+            className="mt-5 aspect-16/10 w-full rounded-md bg-sky-light max-lg:max-w-lg lg:mt-[22px]"
+          />
+          <ContactLink
+            href={officeMap.link}
+            className="text-link mt-2 inline-block py-2"
+          >
+            Open in Google Maps →
+          </ContactLink>
         </section>
       </div>
     </>

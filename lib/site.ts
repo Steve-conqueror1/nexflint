@@ -15,13 +15,19 @@ export const site: {
   phone: null,
   /** International format, e.g. "+254 7XX XXX XXX". WhatsApp links need the country code. */
   whatsapp: null,
-  email: null,
-  address: null,
+  email: "info@nexflintlogistics.com",
+  address: "2nd Floor, Suite 4, TRM Drive, Roysambu, Nairobi, Kenya",
   hours: null,
   /** Full profile URLs. */
   facebook: null,
   linkedin: null,
   youtube: null,
+};
+
+/** Google Maps place for the office. The embed uses the place's id (cid). */
+export const officeMap = {
+  link: "https://maps.app.goo.gl/MCUgTq1yLgCfgbQV6",
+  embed: "https://www.google.com/maps?cid=3184291739442386730&z=16&output=embed",
 };
 
 export const phoneHref = site.phone
