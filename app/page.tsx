@@ -132,8 +132,9 @@ export default function Home() {
                 <Image
                   src={image}
                   alt=""
-                  width={230}
-                  height={140}
+                  width={1600}
+                  height={1067}
+                  sizes="(min-width: 80rem) 180px, (min-width: 48rem) 25vw, 50vw"
                   className="aspect-4/3 w-full object-cover max-md:group-last:w-1/2"
                 />
                 <span className="px-2.5 pt-2.5 pb-3 text-center text-sm leading-[1.3] font-bold max-md:group-last:px-3.5 max-md:group-last:text-left lg:px-3 lg:pt-3.5 lg:pb-4 lg:text-[15px]">

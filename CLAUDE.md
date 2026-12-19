@@ -30,8 +30,8 @@ This is the website for Nexflint Logistics, a logistics company in Kenya. It has
 ## Site structure
 
 - `lib/site.ts` holds the contact details, social links and navigation. A `null` value renders as a bracketed placeholder and its links are disabled (`ContactLink` in `components/ui.tsx`); filling in the value activates it everywhere.
-- `lib/services.ts` feeds both the Home cards and the Services page. Each `slug` is also the page anchor and the image filename in `public/images/services/`.
+- `lib/services.ts` feeds both the Home cards and the Services page. Each `slug` is also the page anchor and the image filename in `public/images/service-photos/`.
 - The quote form has no backend. Submitting opens WhatsApp with the request filled in, using `site.whatsapp`.
 - `lg` (1024px) is the switch between the design's mobile and desktop layouts, including the header menu and the fixed contact bar.
 - Custom Tailwind utilities (`display`, `container-page`, `btn`, `field`, `text-link`) are defined in `app/globals.css`.
-- The photos are low-resolution stand-ins from the design mockup.
+- `hero-port.jpg` and `truck-highway.jpg` are low-resolution stand-ins cropped from the mockup in `design/`. `services-hero.jpg` and `service-photos/*.jpg` are temporary Unsplash stock photos (Unsplash License), to be replaced with the company's own. Give a replaced photo a new filename or folder: the image optimizer caches by URL.

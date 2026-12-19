@@ -57,5 +57,5 @@ export const services = [
   },
 ].map((service) => ({
   ...service,
-  image: `/images/services/${service.slug}.jpg`,
+  image: `/images/service-photos/${service.slug}.jpg`,
 }));

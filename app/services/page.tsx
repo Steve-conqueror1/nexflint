@@ -15,75 +15,82 @@ export const metadata: Metadata = {
 export default function Services() {
   return (
     <>
-      <section className="relative overflow-hidden bg-sky-light">
+      <section className="relative overflow-hidden bg-sky-light lg:[clip-path:polygon(0_0,100%_0,100%_100%,0_calc(100%-48px))]">
         <Corner className="size-[60px] lg:size-[110px]" />
-        <div className="container-page relative pt-10 pb-7 lg:pt-[88px] lg:pb-14">
-          <Eyebrow>Our Services</Eyebrow>
-          <h1 className="display mt-3 max-w-[820px] text-4xl leading-[1.06] lg:mt-3.5 lg:text-[60px] lg:leading-[1.04] lg:tracking-[-1px]">
-            Seven Ways We Move Your Business
-          </h1>
-          <p className="mt-3.5 max-w-[640px] leading-[1.55] text-body lg:mt-[18px] lg:text-[19px] lg:leading-[1.6]">
-            Each service below says who it&apos;s for. Not sure which fits? Tell
-            us what&apos;s moving and we&apos;ll recommend the right option.
-          </p>
-          <nav
-            aria-label="Jump to a service"
-            className="mt-8 hidden flex-wrap gap-2.5 lg:flex"
-          >
-            {services.map(({ slug, name }) => (
-              <a
-                key={slug}
-                href={`#${slug}`}
-                className="rounded-full border-[1.5px] border-navy bg-white px-4 py-2.5 text-sm font-semibold hover:bg-navy hover:text-chalk"
-              >
-                {name}
-              </a>
-            ))}
-          </nav>
+        <div className="container-page relative z-10 pt-10 pb-7 lg:pt-[88px] lg:pb-[124px]">
+          <div className="lg:max-w-[46%]">
+            <Eyebrow>Our Services</Eyebrow>
+            <h1 className="display mt-3 text-4xl leading-[1.06] lg:mt-3.5 lg:text-[min(54px,4.2vw)] lg:leading-[1.04] lg:tracking-[-1px]">
+              Seven Ways We Move Your Business
+            </h1>
+            <p className="mt-3.5 max-w-[520px] leading-[1.55] text-body lg:mt-[18px] lg:text-[19px] lg:leading-[1.6]">
+              Each service below says who it&apos;s for. Not sure which fits?
+              Tell us what&apos;s moving and we&apos;ll recommend the right
+              option.
+            </p>
+            <Link
+              href={quoteHref}
+              className="btn btn-primary mt-6 sm:inline-flex lg:mt-7"
+            >
+              Request a Quote →
+            </Link>
+          </div>
+        </div>
+        <div className="relative aspect-video [clip-path:polygon(0_12%,100%_0,100%_100%,0_100%)] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-1/2 lg:[clip-path:polygon(14%_0,100%_0,100%_100%,0_100%)]">
+          <Image
+            src="/images/services-hero.jpg"
+            alt="Cranes unloading a container ship at a port, seen from above"
+            fill
+            preload
+            sizes="(min-width: 64rem) 60vw, 100vw"
+            className="object-cover"
+          />
         </div>
       </section>
 
-      <section className="container-page pb-9 lg:pt-6 lg:pb-[72px]">
-        <ul>
-          {services.map(
-            ({ slug, name, description, audience, image }, index) => (
-              <li
-                key={slug}
-                id={slug}
-                className="border-b border-line py-7 md:flex md:items-center md:gap-8 md:even:flex-row-reverse lg:gap-14 lg:py-11"
-              >
-                <div className="relative aspect-16/10 overflow-hidden rounded-md md:aspect-4/3 md:w-[38%] md:shrink-0">
-                  <Image
-                    src={image}
-                    alt=""
-                    fill
-                    sizes="(min-width: 48rem) 38vw, 100vw"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="max-md:mt-4 md:flex-1">
-                  <span className="display text-sm text-bronze lg:text-base">
-                    0{index + 1}
-                  </span>
-                  <h2 className="display mt-1 text-[23px] leading-[1.18] lg:mt-1.5 lg:text-[32px] lg:leading-[1.15]">
-                    {name}
-                  </h2>
-                  <p className="mt-2.5 max-w-[560px] leading-[1.55] text-body lg:mt-3 lg:text-lg lg:leading-[1.6]">
-                    {description}
-                  </p>
-                  <p className="mt-3.5 max-w-[560px] border-l-4 border-marigold bg-mist px-3.5 py-3 text-[15px] leading-normal lg:mt-[18px] lg:px-[18px] lg:py-3.5 lg:text-base lg:leading-normal">
-                    <strong>Who it&apos;s for:</strong> {audience}
-                  </p>
-                  <Link
-                    href={quoteHref}
-                    className="text-link mt-3 inline-block py-2.5 lg:mt-[18px] lg:py-2 lg:decoration-2"
-                  >
-                    Request a quote for this →
-                  </Link>
-                </div>
-              </li>
-            ),
-          )}
+      <section className="container-page py-10 lg:pt-14 lg:pb-[88px]">
+        {/* The first service is a wide card, so the other six fill even rows. */}
+        <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          {services.map(({ slug, name, description, audience, image }) => (
+            <li
+              key={slug}
+              id={slug}
+              className="group flex scroll-mt-6 flex-col overflow-hidden rounded-md border border-line bg-white target:border-navy md:first:col-span-full md:first:flex-row"
+            >
+              <div className="relative aspect-3/2 shrink-0 [clip-path:polygon(0_0,100%_0,100%_100%,0_92%)] md:group-first:w-1/2 md:group-first:[clip-path:polygon(0_0,100%_0,92%_100%,0_100%)]">
+                <Image
+                  src={image}
+                  alt=""
+                  fill
+                  sizes={
+                    slug === services[0].slug
+                      ? "(min-width: 82rem) 624px, (min-width: 48rem) 50vw, 100vw"
+                      : "(min-width: 82rem) 400px, (min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 100vw"
+                  }
+                  className="object-cover"
+                />
+              </div>
+              <div className="flex flex-1 flex-col px-5 pt-4 pb-4 lg:px-6 lg:pb-5 md:group-first:justify-center lg:group-first:px-10">
+                <h2 className="display text-[22px] leading-[1.18] lg:group-first:text-[34px] lg:group-first:leading-[1.12]">
+                  {name}
+                </h2>
+                <p className="mt-2.5 leading-[1.55] text-body lg:group-first:mt-3.5 lg:group-first:text-lg">
+                  {description}
+                </p>
+                <p className="mt-4 border-t border-line pt-3.5 text-[15px] leading-normal text-body lg:group-first:text-base">
+                  <strong className="block text-navy">Who it&apos;s for</strong>
+                  {audience}
+                </p>
+                <Link
+                  href={quoteHref}
+                  aria-label={`Request a quote for ${name}`}
+                  className="text-link mt-auto self-start pt-4 pb-2 decoration-marigold decoration-[3px] hover:decoration-navy md:group-first:mt-0"
+                >
+                  Request a quote →
+                </Link>
+              </div>
+            </li>
+          ))}
         </ul>
       </section>
 
