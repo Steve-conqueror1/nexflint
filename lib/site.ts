@@ -36,10 +36,10 @@ export const phoneHref = site.phone
 
 export const emailHref = site.email ? `mailto:${site.email}` : null;
 
-export function whatsappHref(message?: string) {
-  if (!site.whatsapp) return null;
-  const url = `https://wa.me/${site.whatsapp.replace(/\D/g, "")}`;
-  return message ? `${url}?text=${encodeURIComponent(message)}` : url;
+export function whatsappHref() {
+  return site.whatsapp
+    ? `https://wa.me/${site.whatsapp.replace(/\D/g, "")}`
+    : null;
 }
 
 export const navLinks = [

@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
-import { whatsappHref } from "@/lib/site";
-
-const cargoTypes = [
-  "General goods",
-  "Pallets or cartons",
-  "Full container (20 ft / 40 ft)",
-  "Machinery or equipment",
-  "Household goods",
-  "Other",
-];
+import {
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+  type ReactNode,
+} from "react";
+import { sendQuoteRequest, type QuoteResult } from "@/app/contact/actions";
+import { Turnstile } from "@/components/turnstile";
+import { cargoTypes, trapField, weightUnits } from "@/lib/quote";
+import { site } from "@/lib/site";
 
 function Field({
   label,
@@ -41,43 +41,49 @@ function Field({
   );
 }
 
-function buildMessage(data: FormData) {
-  const value = (name: string) => String(data.get(name) ?? "").trim();
-  const load = [
-    `Pickup: ${value("pickup")}`,
-    `Destination: ${value("destination")}`,
-    `Cargo: ${value("cargo")}`,
-    value("weight") && `Weight: ${value("weight")} ${value("unit")}`,
-    value("date") && `Preferred date: ${value("date")}`,
-  ].filter(Boolean);
-
-  return [
-    "Hello Nexflint, I'd like a quote.",
-    "",
-    ...load,
-    "",
-    `Name: ${value("name")}`,
-    `Phone: ${value("phone")}`,
-  ].join("\n");
-}
+const messages: Record<QuoteResult, string> = {
+  sent: "Your request has been sent. We'll call or WhatsApp you with a price.",
+  invalid: "Your request was not sent. Check your details and try again.",
+  robot:
+    "Your request was not sent because the robot check didn't finish. Wait for it to show success, then try again.",
+  limit:
+    "Your request was not sent. You've sent several already, so wait 10 minutes and try again.",
+  failed: `Your request was not sent because of a problem on our side. Try again, or email ${site.email}.`,
+};
 
 const grid = "grid gap-[18px] lg:grid-cols-2 lg:gap-5";
 const legend = "mb-3.5 text-[13px] font-extrabold text-muted";
 
-/** There is no backend: submitting opens WhatsApp with the request filled in. */
 export function QuoteForm() {
-  const [result, setResult] = useState<{ url: string | null }>();
+  const [result, setResult] = useState<QuoteResult>();
+  const [pending, startTransition] = useTransition();
+  const resetTurnstile = useRef<(() => void) | null>(null);
 
+  // Not the form's `action`, because React would clear the fields on failure.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const url = whatsappHref(buildMessage(new FormData(event.currentTarget)));
-    if (url) window.open(url, "_blank", "noopener,noreferrer");
-    setResult({ url });
+    if (pending) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setResult(undefined);
+    if (!data.get("cf-turnstile-response")) {
+      setResult("robot");
+      return;
+    }
+    startTransition(async () => {
+      const outcome = await sendQuoteRequest(data).catch(
+        () => "failed" as const,
+      );
+      if (outcome === "sent") form.reset();
+      resetTurnstile.current?.();
+      startTransition(() => setResult(outcome));
+    });
   }
 
   return (
     <form
       aria-labelledby="quote-title"
+      method="post"
       onSubmit={handleSubmit}
       className="rounded-md border border-t-6 border-line border-t-marigold bg-white px-5 pt-6 pb-[26px] shadow-[0_10px_30px_rgb(20_38_75/0.08)] lg:px-10 lg:pt-9 lg:pb-10"
     >
@@ -133,8 +139,9 @@ export function QuoteForm() {
                 name="unit"
                 aria-label="Weight unit"
               >
-                <option>kg</option>
-                <option>tonnes</option>
+                {weightUnits.map((unit) => (
+                  <option key={unit}>{unit}</option>
+                ))}
               </select>
             </span>
           </Field>
@@ -166,39 +173,34 @@ export function QuoteForm() {
         </div>
       </fieldset>
 
+      <div aria-hidden="true" className="absolute -left-[9999px]">
+        <label>
+          Leave this empty
+          <input name={trapField} tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+
+      <Turnstile resetRef={resetTurnstile} />
+
       <button
         type="submit"
-        className="btn btn-primary mt-[30px] min-h-[58px] w-full font-extrabold lg:text-lg"
+        aria-disabled={pending}
+        className="btn btn-primary mt-5 min-h-[58px] w-full font-extrabold aria-disabled:cursor-wait aria-disabled:opacity-70 lg:text-lg"
       >
-        Send My Quote Request →
+        {pending ? "Sending…" : "Send My Quote Request →"}
       </button>
 
       <div role="status">
         {result && (
           <p className="mt-4 rounded-md bg-mist px-4 py-3 text-[15px] font-semibold">
-            {result.url ? (
-              <>
-                Press send in WhatsApp to finish your request.{" "}
-                <a
-                  href={result.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline"
-                >
-                  WhatsApp didn&apos;t open? Try again
-                </a>
-              </>
-            ) : (
-              "Your request was not sent. Online quote requests aren't available yet."
-            )}
+            {messages[result]}
           </p>
         )}
       </div>
 
       <p className="mt-3.5 text-center text-sm leading-normal text-muted">
-        This opens WhatsApp with your details filled in. We&apos;ll call or
-        WhatsApp you with a price. Your number is used only to reply to this
-        request.
+        We&apos;ll call or WhatsApp you with a price. Your number is used only to
+        reply to this request.
       </p>
     </form>
   );
