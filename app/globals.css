@@ -1,26 +1,141 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --sky: #bfdde6;
+  --marigold: #f5ae1b;
+  --marigold-deep: #c98208;
+  --navy: #14264b;
+  --tarmac: #26375c;
+  --chalk: #f7fbfc;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-archivo);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--tarmac);
+  color: var(--navy);
+  font-family: var(--font-archivo), Arial, Helvetica, sans-serif;
+}
+
+.yard {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+/* The container hangs from the top of the sky and rests on the ground. */
+.sky {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  padding-top: 5rem;
+  background: var(--sky);
+}
+
+.rig {
+  position: relative;
+  width: min(90vw, 76rem);
+  animation: lower 2.2s cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.cables {
+  position: absolute;
+  inset: auto 7% 100%;
+  height: 120vh;
+  border: solid var(--navy);
+  border-width: 0 3px 12px;
+}
+
+.container-box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(15rem, 52svh, 32rem);
+  border: solid var(--marigold-deep);
+  border-width: 14px 12px 18px;
+  background: var(--marigold);
+  container-type: inline-size;
+}
+
+/* Corrugation sits above the lettering so the name looks painted on steel. */
+.container-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 18px,
+    rgb(90 50 0 / 0.3) 24px,
+    rgb(90 50 0 / 0.14) 25px 40px,
+    rgb(255 255 255 / 0.3) 41px,
+    transparent 47px
+  );
+  pointer-events: none;
+}
+
+.livery {
+  display: flex;
+  flex-direction: column;
+  line-height: 0.95;
+}
+
+.livery-name {
+  font-size: 18cqw;
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.livery-kind {
+  margin-left: 0.13em; /* optical alignment with the N above */
+  font-size: 7cqw;
+  font-stretch: 125%;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.ground {
+  display: grid;
+  gap: 1rem 4rem;
+  width: min(90vw, 76rem);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 6svh, 4rem);
+  color: var(--chalk);
+}
+
+.ground h1 {
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.ground p {
+  max-width: 44ch;
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+@media (min-width: 56rem) {
+  .ground {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+}
+
+@keyframes lower {
+  from {
+    transform: translateY(-110%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rig {
+    animation: none;
+  }
 }
