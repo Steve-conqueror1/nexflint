@@ -47,17 +47,20 @@ function allowedHostnames() {
     .filter(Boolean);
 }
 
-async function passedTurnstile(
+/** "failed" means the check itself is broken, not that the visitor failed it. */
+async function checkTurnstile(
   token: FormDataEntryValue | null,
   ip: string | undefined,
-) {
+): Promise<"passed" | "robot" | "failed"> {
   const secret = process.env.TURNSTILE_SECRET;
   const hostnames = allowedHostnames();
   if (!secret || !hostnames.length) {
     console.error("TURNSTILE_SECRET or TURNSTILE_HOSTNAMES is not set");
-    return false;
+    return "failed";
   }
-  if (typeof token !== "string" || !token || token.length > 2048) return false;
+  if (typeof token !== "string" || !token || token.length > 2048) {
+    return "robot";
+  }
 
   try {
     const response = await fetch(
@@ -72,23 +75,30 @@ async function passedTurnstile(
         signal: AbortSignal.timeout(10_000),
       },
     );
-    if (!response.ok) throw new Error(`status ${response.status}`);
+    // Cloudflare explains rejections in the body, even with an error status.
     const result = await response.json();
+    const codes: string[] = result["error-codes"] ?? [];
+    if (codes.includes("invalid-input-secret")) {
+      throw new Error("TURNSTILE_SECRET is wrong");
+    }
+    if (codes.includes("internal-error")) {
+      throw new Error("Cloudflare had an internal error");
+    }
     const passed =
       result.success === true &&
       result.action === turnstileAction &&
       hostnames.includes(result.hostname);
     if (!passed) {
       console.warn("Turnstile rejected a quote request", {
-        errors: result["error-codes"],
+        errors: codes,
         action: result.action,
         hostname: result.hostname,
       });
     }
-    return passed;
+    return passed ? "passed" : "robot";
   } catch (error) {
     console.error("Turnstile check failed", error);
-    return false;
+    return "failed";
   }
 }
 
@@ -127,9 +137,8 @@ export async function sendQuoteRequest(data: FormData): Promise<QuoteResult> {
   }
 
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0].trim();
-  if (!(await passedTurnstile(data.get("cf-turnstile-response"), ip))) {
-    return "robot";
-  }
+  const check = await checkTurnstile(data.get("cf-turnstile-response"), ip);
+  if (check !== "passed") return check;
   if (overLimit(ip ?? "unknown")) return "limit";
 
   if (!process.env.RESEND_API_KEY || !site.email) {

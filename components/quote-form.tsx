@@ -45,8 +45,7 @@ function Field({
 // "outdated": the page was loaded before the latest deployment.
 type Result = QuoteResult | "outdated";
 
-const messages: Record<Result, string> = {
-  sent: "Your request has been sent. We'll call or WhatsApp you with a price.",
+const errors: Record<Exclude<Result, "sent">, string> = {
   invalid: "Your request was not sent. Check your details and try again.",
   robot:
     "Your request was not sent because the robot check didn't finish. Wait for it to show success, then try again.",
@@ -57,6 +56,8 @@ const messages: Record<Result, string> = {
   failed: `Your request was not sent because of a problem on our side. Try again, or email ${site.email}.`,
 };
 
+const card =
+  "rounded-md border border-t-6 border-line border-t-marigold bg-white px-5 pt-6 pb-[26px] shadow-[0_10px_30px_rgb(20_38_75/0.08)] lg:px-10 lg:pt-9 lg:pb-10";
 const grid = "grid gap-[18px] lg:grid-cols-2 lg:gap-5";
 const legend = "mb-3.5 text-[13px] font-extrabold text-muted";
 
@@ -69,8 +70,7 @@ export function QuoteForm() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
-    const form = event.currentTarget;
-    const data = new FormData(form);
+    const data = new FormData(event.currentTarget);
     setResult(undefined);
     if (!data.get("cf-turnstile-response")) {
       setResult("robot");
@@ -80,10 +80,34 @@ export function QuoteForm() {
       const outcome = await sendQuoteRequest(data).catch((error): Result =>
         unstable_isUnrecognizedActionError(error) ? "outdated" : "failed",
       );
-      if (outcome === "sent") form.reset();
-      resetTurnstile.current?.();
+      // Each Turnstile token works once, so a retry needs a new one.
+      if (outcome !== "sent") resetTurnstile.current?.();
       startTransition(() => setResult(outcome));
     });
+  }
+
+  if (result === "sent") {
+    return (
+      <div className={card}>
+        <h2
+          ref={(heading) => heading?.focus()}
+          tabIndex={-1}
+          className="display text-[23px] outline-none lg:text-[28px]"
+        >
+          Your request has been sent
+        </h2>
+        <p className="mt-2 text-body">
+          We&apos;ll call or WhatsApp you with a price.
+        </p>
+        <button
+          type="button"
+          onClick={() => setResult(undefined)}
+          className="btn btn-outline mt-6"
+        >
+          Send another request
+        </button>
+      </div>
+    );
   }
 
   return (
@@ -91,7 +115,7 @@ export function QuoteForm() {
       aria-labelledby="quote-title"
       method="post"
       onSubmit={handleSubmit}
-      className="rounded-md border border-t-6 border-line border-t-marigold bg-white px-5 pt-6 pb-[26px] shadow-[0_10px_30px_rgb(20_38_75/0.08)] lg:px-10 lg:pt-9 lg:pb-10"
+      className={card}
     >
       <h2 id="quote-title" className="display text-[23px] lg:text-[28px]">
         Your cargo details
@@ -199,7 +223,7 @@ export function QuoteForm() {
       <div role="status">
         {result && (
           <p className="mt-4 rounded-md bg-mist px-4 py-3 text-[15px] font-semibold">
-            {messages[result]}
+            {errors[result]}
           </p>
         )}
       </div>
