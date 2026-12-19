@@ -33,9 +33,14 @@ function overLimit(visitor: string) {
   return false;
 }
 
-/** Accepts hostnames or full URLs, separated by commas. */
+const siteHostnames = ["nexflintlogistics.com", "www.nexflintlogistics.com"];
+
+/**
+ * The live site, plus any in TURNSTILE_HOSTNAMES (hostnames or full URLs,
+ * separated by commas), such as localhost for local testing.
+ */
 function allowedHostnames() {
-  return (process.env.TURNSTILE_HOSTNAMES ?? "")
+  const extra = (process.env.TURNSTILE_HOSTNAMES ?? "")
     .split(",")
     .map((entry) =>
       entry
@@ -45,6 +50,7 @@ function allowedHostnames() {
         .replace(/[:/].*$/, ""),
     )
     .filter(Boolean);
+  return [...siteHostnames, ...extra];
 }
 
 /** "failed" means the check itself is broken, not that the visitor failed it. */
@@ -53,9 +59,8 @@ async function checkTurnstile(
   ip: string | undefined,
 ): Promise<"passed" | "robot" | "failed"> {
   const secret = process.env.TURNSTILE_SECRET;
-  const hostnames = allowedHostnames();
-  if (!secret || !hostnames.length) {
-    console.error("TURNSTILE_SECRET or TURNSTILE_HOSTNAMES is not set");
+  if (!secret) {
+    console.error("TURNSTILE_SECRET is not set");
     return "failed";
   }
   if (typeof token !== "string" || !token || token.length > 2048) {
@@ -87,7 +92,7 @@ async function checkTurnstile(
     const passed =
       result.success === true &&
       result.action === turnstileAction &&
-      hostnames.includes(result.hostname);
+      allowedHostnames().includes(result.hostname);
     if (!passed) {
       console.warn("Turnstile rejected a quote request", {
         errors: codes,
